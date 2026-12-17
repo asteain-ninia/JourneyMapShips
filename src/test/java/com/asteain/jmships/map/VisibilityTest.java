@@ -99,6 +99,14 @@ class VisibilityTest {
     }
 
     @Test
+    void aRoofedShaftIsFollowedNoMoreThan64BlocksBelowTheSlice() {
+        // The player is at slice 64..79; a roof above the slice covers an otherwise empty shaft.
+        final Column shaft = new Column().stone(80, 80);
+        assertEquals(Visibility.SHOWN, Visibility.inCave(shaft, 0, 0, 0, 64, 79));
+        assertEquals(Visibility.HIDDEN, Visibility.inCave(shaft, 0, 0, -1, 64, 79));
+    }
+
+    @Test
     void whatTheCaveMapWouldNotDrawIsHidden() {
         // Above the slice.
         assertEquals(Visibility.HIDDEN, Visibility.inCave(new Column().stone(-20, -20), 0, 0, -32, MIN, MAX));
