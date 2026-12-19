@@ -32,9 +32,15 @@ final class ShipTexture implements AutoCloseable {
     /** Makes the texture {@code side} pixels square. True when a new texture replaced the old one: JourneyMap must look it up again. */
     boolean resize(int side) {
         if (texture != null && this.side == side) return false;
-        texture = new DynamicTexture(new NativeImage(NativeImage.Format.RGBA, side, side, true));
-        // Registering under the same name closes the texture that was there before.
-        Minecraft.getInstance().getTextureManager().register(location, texture);
+        final DynamicTexture next = new DynamicTexture(new NativeImage(NativeImage.Format.RGBA, side, side, true));
+        try {
+            // Registering under the same name closes the texture that was there before.
+            Minecraft.getInstance().getTextureManager().register(location, next);
+        } catch (RuntimeException e) {
+            next.close();
+            throw e;
+        }
+        texture = next;
         this.side = side;
         return true;
     }
