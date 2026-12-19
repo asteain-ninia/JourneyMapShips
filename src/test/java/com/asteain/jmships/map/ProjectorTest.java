@@ -157,4 +157,67 @@ class ProjectorTest {
         assertTrue(yaw(10, 64, 10, 30.2).looksLike(drawn, 8, 0.0625));
         assertFalse(yaw(10, 64, 10, 31).looksLike(drawn, 8, 0.0625));
     }
+
+    @Test
+    void aStretchedBlockCoversItsStretchedSquare() {
+        final ShipVoxels one = grid(1, 1, 1, 0, 0, 0, RED);
+        final ShipPose stretched = new ShipPose(10, 64, 20, 0, 0, 0, 1, 0, 0, 0, 2, 1, 1);
+        final ShipCanvas canvas = new ShipCanvas(8, 18, 5, 1);
+        final byte[] colors = new byte[25];
+        final float[] heights = new float[25];
+        Projector.project(one, stretched, canvas, colors, heights);
+        // Twice as wide in x: world x 10..12, z 20..21.
+        assertEquals(2, count(colors, RED));
+        assertEquals(RED, colors[2 * 5 + 2]);
+        assertEquals(RED, colors[2 * 5 + 3]);
+        assertEquals(1.0F, heights[2 * 5 + 2], 1e-6);
+    }
+
+    @Test
+    void aBlockHalfOffTheCanvasIsCutAtTheEdge() {
+        final ShipVoxels one = grid(1, 1, 1, 0, 0, 0, RED);
+        final ShipCanvas canvas = new ShipCanvas(8, 18, 5, 4);
+        final byte[] colors = new byte[20 * 20];
+        final float[] heights = new float[20 * 20];
+        // The block covers world x 7.5..8.5: only its eastern half is on the canvas.
+        Projector.project(one, level(7.5, 64, 20), canvas, colors, heights);
+        assertEquals(8, count(colors, RED));
+    }
+
+    @Test
+    void blocksAwayFromThePlotOriginProjectFromTheirOwnCorner() {
+        final ShipVoxels one = new ShipVoxels(5, 7, 9, 1, 1, 1, new byte[]{RED});
+        final ShipPose pose = new ShipPose(10, 64, 20, 0, 0, 0, 1, 5, 7, 9, 1, 1, 1);
+        final ShipCanvas canvas = new ShipCanvas(8, 18, 5, 1);
+        final byte[] colors = new byte[25];
+        final float[] heights = new float[25];
+        Projector.project(one, pose, canvas, colors, heights);
+        assertEquals(1, count(colors, RED));
+        assertEquals(RED, colors[2 * 5 + 2]);
+    }
+
+    @Test
+    void reachIsTheFarthestCornerAndLooksLikeSeesScalePivotAndSign() {
+        final ShipVoxels ship = grid(2, 1, 3, 0, 0, 0, RED);
+        assertEquals(Math.sqrt(14), level(0, 0, 0).reach(ship), 1e-9);
+        final ShipPose stretched = new ShipPose(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 1, 1);
+        assertEquals(Math.sqrt(26), stretched.reach(ship), 1e-9);
+
+        final ShipPose drawn = yaw(10, 64, 20, 30);
+        final double half = Math.toRadians(30) / 2;
+        // The same turn written with the opposite sign is the same pose.
+        assertTrue(pose(10, 64, 20, 0, -Math.sin(half), 0, -Math.cos(half)).looksLike(drawn, 10, 0.01));
+        assertFalse(new ShipPose(10, 64, 20, 0, Math.sin(half), 0, Math.cos(half), 0, 0, 0, 1.001, 1, 1).looksLike(drawn, 10, 0.01));
+        assertFalse(new ShipPose(10, 64, 20, 0, Math.sin(half), 0, Math.cos(half), 0.001, 0, 0, 1, 1, 1).looksLike(drawn, 10, 0.01));
+    }
+
+    @Test
+    void theCanvasStopsAtTheLargestPicture() {
+        final ShipCanvas huge = ShipCanvas.around(level(0, 64, 0), 10_000, 4);
+        assertEquals(1023, huge.blocks());
+        assertEquals(1, huge.pixelsPerBlock());
+        final ShipCanvas ordinary = ShipCanvas.around(level(0, 64, 0), 10, 4);
+        assertEquals(25, ordinary.blocks());
+        assertEquals(4, ordinary.pixelsPerBlock());
+    }
 }
