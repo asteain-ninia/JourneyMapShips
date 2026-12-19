@@ -93,6 +93,7 @@ public final class Visibility {
     static byte inCave(WorldColumns world, int x, int z, int level, int sliceMin, int sliceMax) {
         final int crust = roof(world, x, z, level);
         if (crust == level) return level <= sliceMax ? DIMMED : HIDDEN;
+        if (sliceMin - level > DEPTH) return HIDDEN;
         // JourneyMap starts at the top of the slice, or just under the block that is open to the sky when that is lower,
         // and walks down to the first block with air on top of it.
         int y = Math.min(crust + 1, sliceMax) - 1;
@@ -100,7 +101,6 @@ public final class Visibility {
         if (level > y) return HIDDEN;
         for (; y > level; y--) {
             if (world.drawn(x, y, z) && (y < sliceMin || !world.drawn(x, y + 1, z))) return HIDDEN;
-            if (sliceMin - y > DEPTH) return HIDDEN;
         }
         return world.drawn(x, level + 1, z) ? HIDDEN : SHOWN;
     }
