@@ -95,8 +95,7 @@ public final class Visibility {
         if (crust == level) return level <= sliceMax ? DIMMED : HIDDEN;
         // JourneyMap starts at the top of the slice, or just under the block that is open to the sky when that is lower,
         // and walks down to the first block with air on top of it.
-        int y = Math.min(crust + 1, sliceMax) - 1;
-        if (y + 1 < sliceMax) y = crust - 1;
+        final int y = crust < sliceMax ? crust - 1 : sliceMax - 1;
         if (level > y) return HIDDEN;
         for (; y > level; y--) {
             if (world.drawn(x, y, z) && (y < sliceMin || !world.drawn(x, y + 1, z))) return HIDDEN;

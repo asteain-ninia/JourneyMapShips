@@ -99,6 +99,14 @@ class VisibilityTest {
     }
 
     @Test
+    void aRoofJustUnderTheTopOfTheSliceStillShowsTheShipBelow() {
+        // The roof ends one level under the top of the slice (MAX - 1): the walk down starts under it, as it does
+        // for a roof at MAX or MAX - 2.
+        assertEquals(Visibility.SHOWN, Visibility.inCave(new Column().stone(MAX - 1, MAX - 1), 0, 0, SHIP, MIN, MAX));
+        assertEquals(Visibility.SHOWN, Visibility.inCave(new Column().stone(MAX - 2, MAX - 1), 0, 0, SHIP, MIN, MAX));
+    }
+
+    @Test
     void whatTheCaveMapWouldNotDrawIsHidden() {
         // Above the slice.
         assertEquals(Visibility.HIDDEN, Visibility.inCave(new Column().stone(-20, -20), 0, 0, -32, MIN, MAX));
