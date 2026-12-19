@@ -159,9 +159,12 @@ final class ShipOverlays {
         final boolean due = scanDue(ship);
         if (resized || due || ticks == ship.rescanAt) {
             final ShipVoxels scanned = ShipScanner.scan(client);
-            if (scanned != null && !scanned.sameContent(ship.voxels)) ship.voxels = scanned;
-            // The world around the ship may have changed too (a roof built over it): look again in any case.
-            ship.stale = true;
+            final boolean changed = scanned != null && !scanned.sameContent(ship.voxels);
+            if (changed) ship.voxels = scanned;
+            // The world around the ship may have changed too (a roof built over it), so the ship's own reading tick
+            // redraws in any case. A reading that came back with nothing (too large, or a chunk still on its way)
+            // changes nothing, and must not redraw the old picture every tick until it succeeds.
+            if (due || changed) ship.stale = true;
             if (resized) ship.rescanAt = ticks + RESCAN_AFTER_RESIZE;
         }
         if (ship.voxels == null) return;
