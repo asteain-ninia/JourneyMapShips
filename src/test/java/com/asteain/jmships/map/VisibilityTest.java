@@ -152,4 +152,25 @@ class VisibilityTest {
         Visibility.cave(canvas, SHIP, colors, heights, roofed, MIN, MAX, shown);
         assertArrayEquals(new byte[]{Visibility.SHOWN, Visibility.DIMMED, 0, 0, 0, 0, 0, 0, 0}, shown);
     }
+
+    @Test
+    void projectedPixelsMeetTheRoofInWorldCoordinatesOnAnOffsetCanvas() {
+        // The left block is at (-1, 0), the right at (0, 0) under the only roof.
+        final ShipVoxels pair = new ShipVoxels(0, 0, 0, 2, 1, 1, new byte[]{5, 6});
+        final ShipPose pose = new ShipPose(-1, SHIP, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1);
+        final ShipCanvas canvas = new ShipCanvas(-2, -1, 3, 1);
+        final byte[] colors = new byte[9];
+        final float[] heights = new float[9];
+        final byte[] shown = new byte[9];
+        final Column roofed = new Column().stone(-38, -38);
+
+        Projector.project(pair, pose, canvas, colors, heights);
+        assertArrayEquals(new byte[]{0, 0, 0, 0, 5, 6, 0, 0, 0}, colors);
+
+        Visibility.surface(canvas, pose.py(), colors, heights, roofed, shown);
+        assertArrayEquals(new byte[]{0, 0, 0, 0, Visibility.SHOWN, Visibility.HIDDEN, 0, 0, 0}, shown);
+
+        Visibility.cave(canvas, pose.py(), colors, heights, roofed, MIN, MAX, shown);
+        assertArrayEquals(new byte[]{0, 0, 0, 0, Visibility.DIMMED, Visibility.SHOWN, 0, 0, 0}, shown);
+    }
 }
