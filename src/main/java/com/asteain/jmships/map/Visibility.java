@@ -31,7 +31,7 @@ public final class Visibility {
         for (int z = 0; z < side; z++) {
             for (int x = 0; x < side; x++) {
                 final int at = z * side + x;
-                out[at] = colors[at] != 0 && openSky(world, canvas.anchorX() + x, canvas.anchorZ() + z, level(py, heights[at])) ? SHOWN : HIDDEN;
+                out[at] = colors[at] != 0 && openSky(world, canvas.anchorX() + x / canvas.pixelsPerBlock(), canvas.anchorZ() + z / canvas.pixelsPerBlock(), level(py, heights[at])) ? SHOWN : HIDDEN;
             }
         }
     }
@@ -42,7 +42,7 @@ public final class Visibility {
         for (int z = 0; z < side; z++) {
             for (int x = 0; x < side; x++) {
                 final int at = z * side + x;
-                out[at] = colors[at] == 0 ? HIDDEN : inCave(world, canvas.anchorX() + x, canvas.anchorZ() + z, level(py, heights[at]), sliceMin, sliceMax);
+                out[at] = colors[at] == 0 ? HIDDEN : inCave(world, canvas.anchorX() + x / canvas.pixelsPerBlock(), canvas.anchorZ() + z / canvas.pixelsPerBlock(), level(py, heights[at]), sliceMin, sliceMax);
             }
         }
     }

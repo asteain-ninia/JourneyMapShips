@@ -181,4 +181,24 @@ class VisibilityTest {
         Visibility.cave(canvas, pose.py(), colors, heights, roofed, MIN, MAX, shown);
         assertArrayEquals(new byte[]{0, 0, 0, 0, Visibility.DIMMED, Visibility.SHOWN, 0, 0, 0}, shown);
     }
+
+    @Test
+    void aFinerPictureStillAsksAboutTheWorldBlockUnderEachPixel() {
+        // Two pixels to a block: the four pixels of the first row sit on world x 0, 0, 1, 1, and only x 0 is roofed.
+        final ShipCanvas canvas = new ShipCanvas(0, 0, 2, 2);
+        final byte[] colors = new byte[16];
+        final float[] heights = new float[16];
+        for (int x = 0; x < 4; x++) {
+            colors[x] = 5;
+            heights[x] = 1.0F;
+        }
+        final byte[] shown = new byte[16];
+        final Column roofed = new Column().stone(-38, -38);
+
+        Visibility.surface(canvas, SHIP, colors, heights, roofed, shown);
+        assertArrayEquals(new byte[]{Visibility.HIDDEN, Visibility.HIDDEN, Visibility.SHOWN, Visibility.SHOWN}, java.util.Arrays.copyOf(shown, 4));
+
+        Visibility.cave(canvas, SHIP, colors, heights, roofed, MIN, MAX, shown);
+        assertArrayEquals(new byte[]{Visibility.SHOWN, Visibility.SHOWN, Visibility.DIMMED, Visibility.DIMMED}, java.util.Arrays.copyOf(shown, 4));
+    }
 }
