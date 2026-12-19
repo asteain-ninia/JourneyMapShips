@@ -274,11 +274,15 @@ final class ShipOverlays {
     }
 
     private void retire(Ship ship) {
-        // The pictures go first: JourneyMap must not be left drawing a texture that is gone.
-        hide(ship.surface);
-        hide(ship.cave);
-        ship.surface.texture.close();
-        ship.cave.texture.close();
+        // The pictures go first: JourneyMap must not be left drawing a texture that is gone. Quietly, and each
+        // texture closed whatever happens to the other: one ship going away must not stop the rest.
+        hideQuietly(ship.surface);
+        hideQuietly(ship.cave);
+        try {
+            ship.surface.texture.close();
+        } finally {
+            ship.cave.texture.close();
+        }
     }
 
     private void clear() {
@@ -287,13 +291,19 @@ final class ShipOverlays {
         } catch (Throwable t) {
             JmShips.LOGGER.warn("[JourneyMap Ships] Could not take the ships off the map: {}", t.toString());
         }
-        for (final Ship ship : ships.values()) {
-            ship.surface.overlay = null;
-            ship.cave.overlay = null;
-            ship.surface.texture.close();
-            ship.cave.texture.close();
+        try {
+            for (final Ship ship : ships.values()) {
+                ship.surface.overlay = null;
+                ship.cave.overlay = null;
+                try {
+                    ship.surface.texture.close();
+                } finally {
+                    ship.cave.texture.close();
+                }
+            }
+        } finally {
+            ships.clear();
         }
-        ships.clear();
     }
 
     /** One picture of a ship on the map, for some kinds of map. */
